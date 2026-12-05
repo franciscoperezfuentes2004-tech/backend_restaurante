@@ -11,6 +11,23 @@ use Throwable;
 
 class ImageCompressionService
 {
+    public static function currentSucursalId(): int
+    {
+        if (app()->bound('current_sucursal_id')) {
+            return (int) app('current_sucursal_id');
+        }
+        $user = auth()->user();
+        if ($user && !empty($user->sucursal_id)) {
+            return (int) $user->sucursal_id;
+        }
+        return 1;
+    }
+
+    public static function sucursalFolder(string $folder): string
+    {
+        return 'sucursal_' . self::currentSucursalId() . '/' . trim($folder, '/');
+    }
+
     /**
      * Comprime y redimensiona una imagen subida, convirtiéndola al formato WebP.
      *
@@ -29,6 +46,7 @@ class ImageCompressionService
         string $prefix = 'img_'
     ): array {
         $folder = trim($folder, '/');
+        $folder = self::sucursalFolder($folder);
         $uniqueId = \Illuminate\Support\Str::uuid()->toString();
 
         try {
@@ -90,6 +108,44 @@ class ImageCompressionService
         }
 
         try {
+            $urlPath = (string) parse_url($imageUrl, PHP_URL_PATH);
+
+            if (preg_match('#(?:^|/)(sucursal_(\d+))/#', $urlPath, $m)) {
+                if ((int) $m[2] !== self::currentSucursalId()) {
+                    Log::warning("ImageCompressionService: Intento de eliminar archivo de otra sucursal ({$imageUrl}) desde sucursal " . self::currentSucursalId());
+                    return false;
+                }
+
+                $pos = strpos($urlPath, $m[1] . '/');
+                $relativePath = $pos !== false ? substr($urlPath, $pos) : '';
+
+                if (empty($relativePath) || str_contains($relativePath, '..')) {
+                    return false;
+                }
+
+                try {
+                    if (Storage::disk('s3')->exists($relativePath)) {
+                        if (Storage::disk('s3')->delete($relativePath)) {
+                            return true;
+                        }
+                    }
+                } catch (Throwable $e) {
+                    Log::warning("ImageCompressionService: Error al eliminar en disco s3 ({$relativePath}): " . $e->getMessage());
+                }
+
+                try {
+                    if (Storage::disk('public')->exists($relativePath)) {
+                        if (Storage::disk('public')->delete($relativePath)) {
+                            return true;
+                        }
+                    }
+                } catch (Throwable $e) {
+                    Log::warning("ImageCompressionService: Error al eliminar en disco public ({$relativePath}): " . $e->getMessage());
+                }
+
+                return false;
+            }
+
             $folder = trim($folder, '/');
             $needle = $folder ? "/storage/{$folder}/" : '/storage/';
 

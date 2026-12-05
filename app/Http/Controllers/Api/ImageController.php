@@ -26,13 +26,9 @@ class ImageController extends Controller
         ]);
 
         $file = $request->file('image') ?? $request->file('file');
-        $folder = trim($request->input('folder', 'dishes'));
+        $folder = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($request->folder ?? 'dishes')) ?: 'dishes';
 
-        if (empty($folder)) {
-            $folder = 'dishes';
-        }
-
-        $path = $file->store($folder, 's3');
+        $path = $file->store(ImageCompressionService::sucursalFolder($folder), 's3');
         $imageUrl = Storage::disk('s3')->url($path);
 
         AuditLogger::log('IMAGE_UPLOADED', 'media', "Imagen subida exitosamente en carpeta '{$folder}': {$path}", $request->user(), 'info');
@@ -52,6 +48,20 @@ class ImageController extends Controller
         $path = $request->path;
         if (str_contains($path, '/storage/')) {
             $path = Str::after($path, '/storage/');
+        }
+
+        if (str_contains($path, '..')) {
+            return response()->json(['message' => 'Ruta inválida.'], 422);
+        }
+
+        $current = ImageCompressionService::currentSucursalId();
+        $normalizedPath = ltrim($path, '/');
+        if (preg_match('#^sucursal_(\d+)/#', $normalizedPath, $m)) {
+            if ((int) $m[1] !== $current) {
+                return response()->json(['message' => 'No puedes eliminar archivos de otra sucursal.'], 403);
+            }
+        } elseif ($current !== 1) {
+            return response()->json(['message' => 'No puedes eliminar archivos de otra sucursal.'], 403);
         }
 
         if (Storage::disk('s3')->exists($path)) {

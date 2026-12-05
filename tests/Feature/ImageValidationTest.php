@@ -107,7 +107,7 @@ class ImageValidationTest extends TestCase
         $this->assertNotNull($dish->image_url);
         $this->assertStringEndsWith('.webp', $dish->image_url);
 
-        $relativePath = 'dishes/' . basename($dish->image_url);
+        $relativePath = 'sucursal_1/dishes/' . basename($dish->image_url);
         Storage::disk('public')->assertExists($relativePath);
     }
 
@@ -149,7 +149,7 @@ class ImageValidationTest extends TestCase
         $this->assertNotNull($cat->image_url);
         $this->assertStringEndsWith('.webp', $cat->image_url);
 
-        $relativePath = 'categories/' . basename($cat->image_url);
+        $relativePath = 'sucursal_1/categories/' . basename($cat->image_url);
         Storage::disk('public')->assertExists($relativePath);
     }
 }

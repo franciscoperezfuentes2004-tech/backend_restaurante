@@ -141,7 +141,7 @@ class DishController extends Controller
 
         $imageFile = $request->file('imagen') ?? $request->file('image') ?? $request->file('foto');
         if ($imageFile) {
-            $path = $imageFile->store('dishes', 's3');
+            $path = $imageFile->store(ImageCompressionService::sucursalFolder('dishes'), 's3');
             $data['image_url'] = Storage::disk('s3')->url($path);
         }
 
@@ -227,7 +227,7 @@ class DishController extends Controller
         $imageFile = $request->file('imagen') ?? $request->file('image') ?? $request->file('foto');
         if ($imageFile) {
             ImageCompressionService::deleteOldImage($dish->image_url, 'dishes');
-            $path = $imageFile->store('dishes', 's3');
+            $path = $imageFile->store(ImageCompressionService::sucursalFolder('dishes'), 's3');
             $data['image_url'] = Storage::disk('s3')->url($path);
         }
 

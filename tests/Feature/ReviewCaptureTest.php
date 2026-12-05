@@ -230,14 +230,14 @@ class ReviewCaptureTest extends TestCase
         $this->assertCount(2, $review->fotos);
 
         foreach ($review->fotos as $fotoUrl) {
-            $this->assertStringContainsString('/storage/reviews/', $fotoUrl);
+            $this->assertStringContainsString('/storage/sucursal_1/reviews/', $fotoUrl);
             $this->assertStringStartsWith('http', $fotoUrl);
 
             // Nunca debe guardarse con el nombre original del cliente
             $this->assertStringNotContainsString('mi_foto_original', $fotoUrl);
 
             // Debe guardarse con formato UUID
-            $this->assertMatchesRegularExpression('/\/storage\/reviews\/[0-9a-f\-]{36}\.[a-z]+$/', $fotoUrl);
+            $this->assertMatchesRegularExpression('/\/storage\/sucursal_1\/reviews\/[0-9a-f\-]{36}\.[a-z]+$/', $fotoUrl);
 
             // Debe existir en el disco 'public'
             $storedPath = ltrim(parse_url($fotoUrl, PHP_URL_PATH), '/');

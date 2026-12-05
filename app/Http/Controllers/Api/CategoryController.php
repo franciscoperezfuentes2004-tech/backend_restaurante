@@ -198,7 +198,7 @@ class CategoryController extends Controller
 
         $imageFile = $request->file('imagen') ?? $request->file('image') ?? $request->file('foto');
         if ($imageFile) {
-            $path = $imageFile->store('categories', 's3');
+            $path = $imageFile->store(ImageCompressionService::sucursalFolder('categories'), 's3');
             $data['image_url'] = Storage::disk('s3')->url($path);
         }
         unset($data['image'], $data['imagen'], $data['foto']);
@@ -284,7 +284,7 @@ class CategoryController extends Controller
         $imageFile = $request->file('imagen') ?? $request->file('image') ?? $request->file('foto');
         if ($imageFile) {
             ImageCompressionService::deleteOldImage($category->image_url, 'categories');
-            $path = $imageFile->store('categories', 's3');
+            $path = $imageFile->store(ImageCompressionService::sucursalFolder('categories'), 's3');
             $data['image_url'] = Storage::disk('s3')->url($path);
         }
         unset($data['image'], $data['imagen'], $data['foto']);
