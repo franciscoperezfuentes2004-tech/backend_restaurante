@@ -21,6 +21,7 @@ class ImageValidationTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake('s3');
 
         $this->admin = User::factory()->create([
             'role' => 'admin',

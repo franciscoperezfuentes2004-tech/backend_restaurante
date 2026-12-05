@@ -220,9 +220,9 @@ class AuthController extends Controller
                 'phone'       => $user->phone,
                 'role'        => $user->role,
                 'roles'       => [$user->role],
-                'sucursal_id' => $user->sucursal_id ?? $user->branch_id ?? 1,
-                'branch_id'   => $user->sucursal_id ?? $user->branch_id ?? 1,
-                'branch_name' => $user->sucursal?->nombre ?? $user->branch_name ?? 'Sucursal Principal',
+                'sucursal_id' => $user->role === 'super_admin' ? $user->sucursal_id : ($user->sucursal_id ?? $user->branch_id ?? 1),
+                'branch_id'   => $user->role === 'super_admin' ? $user->sucursal_id : ($user->sucursal_id ?? $user->branch_id ?? 1),
+                'branch_name' => $user->role === 'super_admin' && !$user->sucursal_id ? 'Todas las Sucursales' : ($user->sucursal?->nombre ?? $user->branch_name ?? 'Sucursal Principal'),
                 'sucursal'    => $user->sucursal ? [
                     'id'     => $user->sucursal->id,
                     'nombre' => $user->sucursal->nombre,

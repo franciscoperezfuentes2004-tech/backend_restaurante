@@ -178,6 +178,7 @@ test('admin can upload and delete images', function () {
     // 1. Fake the storage disk (by default, Storage::fake() fakes the default local disk)
     Storage::fake('local');
     Storage::fake('public');
+    Storage::fake('s3');
 
     // 2. Login to get token
     $loginResponse = $this->postJson('/api/login', [

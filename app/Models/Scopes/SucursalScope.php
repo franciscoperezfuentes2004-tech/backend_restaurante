@@ -14,9 +14,7 @@ class SucursalScope implements Scope
     public function apply(Builder $builder, Model $model): void
     {
         $user = auth()->check() ? auth()->user() : null;
-        $isSuperAdmin = $user && (method_exists($user, 'isSuperAdmin')
-            ? $user->isSuperAdmin()
-            : in_array(strtolower((string) ($user->role ?? '')), ['super_admin', 'superadmin', 'súper administrador']));
+        $isSuperAdmin = $user && $user->role === 'super_admin';
 
         // 1. Primero, intenta leer el ID inyectado por el middleware (X-Sucursal-ID)
         $sucursalId = app()->bound('current_sucursal_id') ? app('current_sucursal_id') : null;

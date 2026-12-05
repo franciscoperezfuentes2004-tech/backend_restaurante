@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\SessionGuard::class,
+        ]);
+        $middleware->api(append: [
             \App\Http\Middleware\SetSucursalContext::class,
         ]);
         $middleware->alias([
